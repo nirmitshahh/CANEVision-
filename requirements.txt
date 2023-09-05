@@ -1,0 +1,7 @@
+numpy==1.24.3
+neat-python==0.92
+RPi.GPIO==0.7.1
+adafruit-circuitpython-vl53l0x==2.5.4
+adafruit-blinka==8.19.0
+pyserial==3.5
+
