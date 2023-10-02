@@ -30,6 +30,12 @@ def create_training_data():
     
     return training_cases
 
+def load_training_data(filename):
+    """Load training data from CSV file"""
+    from data_collector import DataCollector
+    collector = DataCollector()
+    return collector.load_data(filename)
+
 def eval_genome(genome, config, training_data):
     """Evaluate fitness of a genome"""
     network = neat.nn.FeedForwardNetwork.create(genome, config)
@@ -61,7 +67,13 @@ def run_training(config_path):
     population.add_reporter(stats)
     
     # Get training data
-    training_data = create_training_data()
+    training_file = "training_data.csv"
+    if os.path.exists(training_file):
+        print(f"Loading training data from {training_file}")
+        training_data = load_training_data(training_file)
+    else:
+        print("No training data file found, using synthetic data")
+        training_data = create_training_data()
     
     # Define fitness function
     def fitness_function(genomes, config):
