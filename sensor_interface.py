@@ -4,18 +4,27 @@ import busio
 import adafruit_vl53l0x
 
 class SensorInterface:
-    def __init__(self):
+    def __init__(self, num_sensors=1):
         self.sensors = []
         self.i2c = None
         self.initialized = False
+        self.num_sensors = num_sensors
         
     def initialize(self):
         """Initialize I2C bus and sensors"""
         try:
             self.i2c = busio.I2C(board.SCL, board.SDA)
-            # For now assume single sensor, will expand later
-            sensor = adafruit_vl53l0x.VL53L0X(self.i2c)
-            self.sensors.append(sensor)
+            # Initialize multiple sensors if needed
+            for i in range(self.num_sensors):
+                try:
+                    sensor = adafruit_vl53l0x.VL53L0X(self.i2c)
+                    self.sensors.append(sensor)
+                except Exception as e:
+                    print(f"Warning: Could not initialize sensor {i}: {e}")
+            
+            if len(self.sensors) == 0:
+                return False
+                
             self.initialized = True
             return True
         except Exception as e:
