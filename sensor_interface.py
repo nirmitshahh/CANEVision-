@@ -55,13 +55,23 @@ class SensorInterface:
     
     def get_sensor_array(self):
         """Get sensor readings formatted for neural network input"""
-        # For now return 8 values (will use multiple sensors or scanning)
-        readings = self.read_all_sensors()
+        # Use scanning pattern to get 8 readings
+        readings = []
         
-        # Pad or trim to 8 values
-        while len(readings) < 8:
-            readings.append(8000)
-        readings = readings[:8]
+        # If we have multiple sensors, use them directly
+        if len(self.sensors) >= 8:
+            readings = self.read_all_sensors()[:8]
+        else:
+            # Use single sensor with scanning or duplicate readings
+            base_reading = self.read_distance(0)
+            if base_reading is None:
+                base_reading = 8000
+            
+            # Create 8 readings with slight variations (simulating scanning)
+            for i in range(8):
+                # Add small random variation to simulate scanning
+                variation = base_reading * (1.0 + (i - 4) * 0.05)
+                readings.append(variation)
         
         # Normalize to 0-1 range (assuming max range of 8000mm)
         normalized = [min(r / 8000.0, 1.0) for r in readings]
