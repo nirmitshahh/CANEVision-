@@ -1,8 +1,10 @@
 import time
 import sys
+import os
 from neat_network import CANENetwork
 from sensor_interface import SensorInterface
 from motor_control import MotorController
+from utils import calculate_safe_speed
 
 def main():
     print("Initializing CANEVision...")
@@ -45,10 +47,13 @@ def main():
             left_speed = output[0] * 100
             right_speed = output[1] * 100
             
-            # For now just use average speed
+            # Calculate differential steering
             avg_speed = (left_speed + right_speed) / 2
             
-            motor.set_speed(avg_speed)
+            # Apply safety speed limiting
+            safe_speed = calculate_safe_speed(sensor_data, avg_speed)
+            
+            motor.set_speed(safe_speed)
             
             time.sleep(0.1)  # 10Hz update rate
             
