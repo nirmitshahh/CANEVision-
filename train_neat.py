@@ -86,6 +86,13 @@ def run_training(config_path):
     
     # Save winner
     winner_network = neat.nn.FeedForwardNetwork.create(winner, config)
+    
+    # Save to file
+    import pickle
+    with open("trained_network.pkl", 'wb') as f:
+        pickle.dump(winner, f)
+    print("Saved trained network to trained_network.pkl")
+    
     return winner, winner_network
 
 if __name__ == "__main__":
