@@ -41,15 +41,23 @@ def eval_genome(genome, config, training_data):
     network = neat.nn.FeedForwardNetwork.create(genome, config)
     
     total_error = 0.0
+    correct_predictions = 0
+    
     for inputs, expected_outputs in training_data:
         outputs = network.activate(inputs)
         
         # Calculate error
         error = sum((o - e) ** 2 for o, e in zip(outputs, expected_outputs))
         total_error += error
+        
+        # Count correct predictions (within threshold)
+        if error < 0.1:
+            correct_predictions += 1
     
-    # Fitness is inverse of error
-    fitness = 1000.0 / (1.0 + total_error)
+    # Fitness based on accuracy and error
+    accuracy_bonus = correct_predictions * 10
+    fitness = 1000.0 / (1.0 + total_error) + accuracy_bonus
+    
     return fitness
 
 def run_training(config_path):
