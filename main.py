@@ -5,6 +5,7 @@ from neat_network import CANENetwork
 from sensor_interface import SensorInterface
 from motor_control import MotorController
 from utils import calculate_safe_speed
+from safety_monitor import SafetyMonitor
 
 def main():
     print("Initializing CANEVision...")
@@ -13,6 +14,7 @@ def main():
     sensor = SensorInterface()
     motor = MotorController()
     network = CANENetwork("config_neat.txt")
+    safety = SafetyMonitor()
     
     # Initialize hardware
     if not sensor.initialize():
@@ -39,6 +41,15 @@ def main():
             # Read sensors
             sensor_data = sensor.get_sensor_array()
             
+            # Check safety first
+            if safety.should_stop(sensor_data):
+                motor.stop()
+                warning = safety.get_warning(sensor_data)
+                if warning:
+                    print(warning)
+                time.sleep(0.1)
+                continue
+            
             # Get network prediction
             output = network.predict(sensor_data)
             
@@ -54,6 +65,11 @@ def main():
             safe_speed = calculate_safe_speed(sensor_data, avg_speed)
             
             motor.set_speed(safe_speed)
+            
+            # Check for warnings
+            warning = safety.get_warning(sensor_data)
+            if warning:
+                print(warning)
             
             time.sleep(0.1)  # 10Hz update rate
             
