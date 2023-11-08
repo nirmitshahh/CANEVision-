@@ -90,7 +90,7 @@ def run_training(config_path):
             genome.fitness = fitness
     
     # Run evolution
-    winner = population.run(fitness_function, 50)
+    winner = population.run(fitness_function, 100)
     
     # Save winner
     winner_network = neat.nn.FeedForwardNetwork.create(winner, config)
