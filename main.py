@@ -35,6 +35,7 @@ def main():
         return
     
     print("Starting navigation loop...")
+    print("Press Ctrl+C to stop")
     
     try:
         while True:
@@ -75,6 +76,10 @@ def main():
             
     except KeyboardInterrupt:
         print("\nStopping...")
+        motor.stop()
+        motor.cleanup()
+    except Exception as e:
+        print(f"Error: {e}")
         motor.stop()
         motor.cleanup()
 
