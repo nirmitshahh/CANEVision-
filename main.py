@@ -6,6 +6,7 @@ from sensor_interface import SensorInterface
 from motor_control import MotorController
 from utils import calculate_safe_speed
 from safety_monitor import SafetyMonitor
+from logger import DataLogger
 
 def main():
     print("Initializing CANEVision...")
@@ -15,6 +16,7 @@ def main():
     motor = MotorController()
     network = CANENetwork("config_neat.txt")
     safety = SafetyMonitor()
+    logger = DataLogger()
     
     # Initialize hardware
     if not sensor.initialize():
@@ -33,6 +35,9 @@ def main():
         print("No trained network found, using random network")
         # Would need to create a default network here
         return
+    
+    # Start logging
+    logger.start_logging()
     
     print("Starting navigation loop...")
     print("Press Ctrl+C to stop")
@@ -67,6 +72,9 @@ def main():
             
             motor.set_speed(safe_speed)
             
+            # Log data
+            logger.log(sensor_data, output, safe_speed)
+            
             # Check for warnings
             warning = safety.get_warning(sensor_data)
             if warning:
@@ -77,10 +85,12 @@ def main():
     except KeyboardInterrupt:
         print("\nStopping...")
         motor.stop()
+        logger.stop_logging()
         motor.cleanup()
     except Exception as e:
         print(f"Error: {e}")
         motor.stop()
+        logger.stop_logging()
         motor.cleanup()
 
 if __name__ == "__main__":
