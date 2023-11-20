@@ -53,6 +53,7 @@ class MotorController:
     def cleanup(self):
         """Cleanup GPIO"""
         if self.initialized:
+            self.stop()
             self.pwm.stop()
             GPIO.cleanup()
             self.initialized = False
