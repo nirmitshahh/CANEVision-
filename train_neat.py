@@ -74,6 +74,10 @@ def run_training(config_path):
     stats = neat.StatisticsReporter()
     population.add_reporter(stats)
     
+    # Add checkpoint reporter
+    checkpoint_file = os.path.join(checkpoint_dir, "neat-checkpoint-")
+    population.add_reporter(neat.Checkpointer(10, filename_prefix=checkpoint_file))
+    
     # Get training data
     training_file = "training_data.csv"
     if os.path.exists(training_file):
@@ -88,6 +92,11 @@ def run_training(config_path):
         for genome_id, genome in genomes:
             fitness = eval_genome(genome, config, training_data)
             genome.fitness = fitness
+    
+    # Save checkpoint every 10 generations
+    checkpoint_dir = "neat-checkpoints"
+    if not os.path.exists(checkpoint_dir):
+        os.makedirs(checkpoint_dir)
     
     # Run evolution
     winner = population.run(fitness_function, 100)
