@@ -2,6 +2,7 @@ import neat
 import numpy as np
 import random
 import os
+from config import NETWORK_CONFIG_PATH, TRAINED_NETWORK_PATH, TRAINING_DATA_FILE, TRAINING_GENERATIONS
 
 def create_training_data():
     """Generate synthetic training data"""
@@ -60,8 +61,11 @@ def eval_genome(genome, config, training_data):
     
     return fitness
 
-def run_training(config_path):
+def run_training(config_path=None):
     """Run NEAT training"""
+    if config_path is None:
+        config_path = NETWORK_CONFIG_PATH
+    
     config = neat.Config(neat.DefaultGenome, neat.DefaultReproduction,
                         neat.DefaultSpeciesSet, neat.DefaultStagnation,
                         config_path)
@@ -79,12 +83,11 @@ def run_training(config_path):
     population.add_reporter(neat.Checkpointer(10, filename_prefix=checkpoint_file))
     
     # Get training data
-    training_file = "training_data.csv"
-    if os.path.exists(training_file):
-        print(f"Loading training data from {training_file}")
-        training_data = load_training_data(training_file)
+    if os.path.exists(TRAINING_DATA_FILE):
+        print(f"Loading training data from {TRAINING_DATA_FILE}")
+        training_data = load_training_data(TRAINING_DATA_FILE)
     else:
-        print("No training data file found, using synthetic data")
+        print(f"No training data file found ({TRAINING_DATA_FILE}), using synthetic data")
         training_data = create_training_data()
     
     # Define fitness function
@@ -99,26 +102,24 @@ def run_training(config_path):
         os.makedirs(checkpoint_dir)
     
     # Run evolution
-    print(f"\nStarting evolution for {100} generations...")
+    print(f"\nStarting evolution for {TRAINING_GENERATIONS} generations...")
     print(f"Population size: {config.pop_size}")
     print(f"Training cases: {len(training_data)}\n")
     
-    winner = population.run(fitness_function, 100)
+    winner = population.run(fitness_function, TRAINING_GENERATIONS)
     
     # Save winner
     winner_network = neat.nn.FeedForwardNetwork.create(winner, config)
     
     # Save to file
     import pickle
-    with open("trained_network.pkl", 'wb') as f:
+    with open(TRAINED_NETWORK_PATH, 'wb') as f:
         pickle.dump(winner, f)
-    print("Saved trained network to trained_network.pkl")
+    print(f"Saved trained network to {TRAINED_NETWORK_PATH}")
     
     return winner, winner_network
 
 if __name__ == "__main__":
-    local_dir = os.path.dirname(__file__)
-    config_path = os.path.join(local_dir, "config_neat.txt")
-    winner, network = run_training(config_path)
+    winner, network = run_training()
     print("\nTraining complete!")
 
