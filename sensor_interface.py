@@ -74,7 +74,8 @@ class SensorInterface:
                 readings.append(variation)
         
         # Normalize to 0-1 range (assuming max range of 8000mm)
-        normalized = [min(r / 8000.0, 1.0) for r in readings]
+        # Invert so closer = higher value (more important)
+        normalized = [1.0 - min(r / 8000.0, 1.0) for r in readings]
         
         return normalized
 
