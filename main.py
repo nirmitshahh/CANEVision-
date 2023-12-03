@@ -60,12 +60,14 @@ def main():
             output = network.predict(sensor_data)
             
             # Convert output to motor control
-            # Output is 2 values, convert to motor speed
-            left_speed = output[0] * 100
-            right_speed = output[1] * 100
+            # Output is 2 values representing left/right motor speeds
+            # Network outputs are 0-1, convert to -100 to 100 range
+            left_speed = (output[0] - 0.5) * 200
+            right_speed = (output[1] - 0.5) * 200
             
-            # Calculate differential steering
+            # Calculate differential steering for turning
             avg_speed = (left_speed + right_speed) / 2
+            turn_bias = (left_speed - right_speed) / 2
             
             # Apply safety speed limiting
             safe_speed = calculate_safe_speed(sensor_data, avg_speed)
