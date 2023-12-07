@@ -2,13 +2,15 @@ import time
 import board
 import busio
 import adafruit_vl53l0x
+from config import SENSOR_MAX_RANGE, NUM_SENSORS
 
 class SensorInterface:
-    def __init__(self, num_sensors=1):
+    def __init__(self, num_sensors=None):
         self.sensors = []
         self.i2c = None
         self.initialized = False
-        self.num_sensors = num_sensors
+        self.num_sensors = num_sensors if num_sensors else NUM_SENSORS
+        self.max_range = SENSOR_MAX_RANGE
         
     def initialize(self):
         """Initialize I2C bus and sensors"""
@@ -73,9 +75,9 @@ class SensorInterface:
                 variation = base_reading * (1.0 + (i - 4) * 0.05)
                 readings.append(variation)
         
-        # Normalize to 0-1 range (assuming max range of 8000mm)
+        # Normalize to 0-1 range
         # Invert so closer = higher value (more important)
-        normalized = [1.0 - min(r / 8000.0, 1.0) for r in readings]
+        normalized = [1.0 - min(r / self.max_range, 1.0) for r in readings]
         
         return normalized
 
