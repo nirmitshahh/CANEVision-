@@ -1,11 +1,13 @@
 import RPi.GPIO as GPIO
 import time
+from config import MOTOR_PIN1, MOTOR_PIN2, MOTOR_ENABLE_PIN, MOTOR_MAX_SPEED
 
 class MotorController:
-    def __init__(self, pin1=18, pin2=19, enable_pin=13):
-        self.pin1 = pin1
-        self.pin2 = pin2
-        self.enable_pin = enable_pin
+    def __init__(self, pin1=None, pin2=None, enable_pin=None):
+        self.pin1 = pin1 if pin1 else MOTOR_PIN1
+        self.pin2 = pin2 if pin2 else MOTOR_PIN2
+        self.enable_pin = enable_pin if enable_pin else MOTOR_ENABLE_PIN
+        self.max_speed = MOTOR_MAX_SPEED
         self.initialized = False
         
     def initialize(self):
@@ -25,12 +27,12 @@ class MotorController:
             return False
     
     def set_speed(self, speed):
-        """Set motor speed from -100 to 100"""
+        """Set motor speed from -max_speed to max_speed"""
         if not self.initialized:
             return False
         
         # Clamp speed
-        speed = max(-100, min(100, speed))
+        speed = max(-self.max_speed, min(self.max_speed, speed))
         
         if speed > 0:
             GPIO.output(self.pin1, GPIO.HIGH)
