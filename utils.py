@@ -1,38 +1,81 @@
-import numpy as np
+import time
+import csv
+from datetime import datetime
+from config import EMERGENCY_STOP_THRESHOLD, WARNING_THRESHOLD
 
-def normalize_distance(distance, max_range=8000):
-    """Normalize distance reading to 0-1 range"""
-    return min(distance / max_range, 1.0)
-
-def denormalize_output(output, max_speed=100):
-    """Convert normalized network output to motor speed"""
-    return output * max_speed
-
-def calculate_turn_direction(sensor_readings):
-    """Calculate which direction to turn based on sensor readings"""
-    left_side = sum(sensor_readings[:4])
-    right_side = sum(sensor_readings[4:])
+# Safety monitoring functions
+class SafetyMonitor:
+    def __init__(self):
+        self.emergency_stop_threshold = EMERGENCY_STOP_THRESHOLD
+        self.warning_threshold = WARNING_THRESHOLD
+        self.last_warning_time = 0
+        self.warning_cooldown = 1.0
+        
+    def check_safety(self, sensor_readings):
+        min_distance = min(sensor_readings)
+        if min_distance < self.emergency_stop_threshold:
+            return "EMERGENCY_STOP"
+        elif min_distance < self.warning_threshold:
+            return "WARNING"
+        else:
+            return "SAFE"
     
-    if left_side > right_side:
-        return "right"
-    elif right_side > left_side:
-        return "left"
-    else:
-        return "straight"
+    def should_stop(self, sensor_readings):
+        return self.check_safety(sensor_readings) == "EMERGENCY_STOP"
+    
+    def get_warning(self, sensor_readings):
+        status = self.check_safety(sensor_readings)
+        current_time = time.time()
+        if status == "WARNING" and (current_time - self.last_warning_time) > self.warning_cooldown:
+            self.last_warning_time = current_time
+            return "Obstacle detected nearby"
+        elif status == "EMERGENCY_STOP":
+            return "EMERGENCY: Obstacle too close!"
+        return None
 
-def check_obstacle_ahead(sensor_readings, threshold=0.3):
-    """Check if there's an obstacle directly ahead"""
-    front_sensors = sensor_readings[3:5]  # Middle sensors
-    return any(r < threshold for r in front_sensors)
+# Data logging
+class DataLogger:
+    def __init__(self, filename=None):
+        if filename is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"log_{timestamp}.csv"
+        self.filename = filename
+        self.file = None
+        self.writer = None
+        self.logging = False
+        
+    def start_logging(self):
+        try:
+            self.file = open(self.filename, 'w', newline='')
+            self.writer = csv.writer(self.file)
+            self.writer.writerow(['timestamp', 'sensor1', 'sensor2', 'sensor3', 'sensor4', 
+                                 'sensor5', 'sensor6', 'sensor7', 'sensor8', 
+                                 'output1', 'output2', 'motor_speed'])
+            self.logging = True
+        except Exception as e:
+            print(f"Error starting logger: {e}")
+            self.logging = False
+    
+    def log(self, sensor_data, network_output, motor_speed):
+        if not self.logging or self.writer is None:
+            return
+        timestamp = time.time()
+        row = [timestamp] + sensor_data + list(network_output) + [motor_speed]
+        self.writer.writerow(row)
+    
+    def stop_logging(self):
+        if self.file:
+            self.file.close()
+            self.file = None
+            self.writer = None
+            self.logging = False
 
+# Utility functions
 def calculate_safe_speed(sensor_readings, base_speed=50):
-    """Calculate safe speed based on closest obstacle"""
     min_distance = min(sensor_readings)
-    
     if min_distance < 0.2:
-        return 0  # Stop
+        return 0
     elif min_distance < 0.4:
-        return base_speed * 0.5  # Slow down
+        return base_speed * 0.5
     else:
-        return base_speed  # Normal speed
-
+        return base_speed

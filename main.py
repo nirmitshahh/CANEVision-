@@ -4,9 +4,7 @@ import os
 from neat_network import CANENetwork
 from sensor_interface import SensorInterface
 from motor_control import MotorController
-from utils import calculate_safe_speed
-from safety_monitor import SafetyMonitor
-from logger import DataLogger
+from utils import calculate_safe_speed, SafetyMonitor, DataLogger
 from config import NETWORK_CONFIG_PATH, TRAINED_NETWORK_PATH, SENSOR_UPDATE_RATE
 
 def main():
