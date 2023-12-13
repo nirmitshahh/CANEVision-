@@ -99,6 +99,10 @@ def run_training(config_path):
         os.makedirs(checkpoint_dir)
     
     # Run evolution
+    print(f"\nStarting evolution for {100} generations...")
+    print(f"Population size: {config.pop_size}")
+    print(f"Training cases: {len(training_data)}\n")
+    
     winner = population.run(fitness_function, 100)
     
     # Save winner
