@@ -1,10 +1,10 @@
 import time
-from utils import check_obstacle_ahead, calculate_safe_speed
+from config import EMERGENCY_STOP_THRESHOLD, WARNING_THRESHOLD
 
 class SafetyMonitor:
     def __init__(self):
-        self.emergency_stop_threshold = 0.15
-        self.warning_threshold = 0.25
+        self.emergency_stop_threshold = EMERGENCY_STOP_THRESHOLD
+        self.warning_threshold = WARNING_THRESHOLD
         self.last_warning_time = 0
         self.warning_cooldown = 1.0  # seconds
         
