@@ -28,6 +28,11 @@ Train the neural network:
 python3 train_neat.py
 ```
 
+Evaluate trained network:
+```bash
+python3 train_neat.py eval
+```
+
 Run the system:
 ```bash
 python3 main.py
@@ -35,8 +40,8 @@ python3 main.py
 
 Test components:
 ```bash
-python3 test_sensors.py
-python3 test_motor.py
+python3 test.py sensor
+python3 test.py motor
 ```
 
 ## How it works
