@@ -7,6 +7,7 @@ from motor_control import MotorController
 from utils import calculate_safe_speed
 from safety_monitor import SafetyMonitor
 from logger import DataLogger
+from config import NETWORK_CONFIG_PATH, TRAINED_NETWORK_PATH, SENSOR_UPDATE_RATE
 
 def main():
     print("Initializing CANEVision...")
@@ -14,7 +15,7 @@ def main():
     # Initialize components
     sensor = SensorInterface()
     motor = MotorController()
-    network = CANENetwork("config_neat.txt")
+    network = CANENetwork(NETWORK_CONFIG_PATH)
     safety = SafetyMonitor()
     logger = DataLogger()
     
@@ -29,11 +30,11 @@ def main():
     
     # Load trained network
     try:
-        network.load_network("trained_network.pkl")
+        network.load_network(TRAINED_NETWORK_PATH)
         print("Loaded trained network")
     except FileNotFoundError:
-        print("No trained network found, using random network")
-        # Would need to create a default network here
+        print(f"Error: {TRAINED_NETWORK_PATH} not found")
+        print("Please train the network first using train_neat.py")
         return
     
     # Start logging
@@ -82,7 +83,7 @@ def main():
             if warning:
                 print(warning)
             
-            time.sleep(0.1)  # 10Hz update rate
+            time.sleep(1.0 / SENSOR_UPDATE_RATE)
             
     except KeyboardInterrupt:
         print("\nStopping...")
