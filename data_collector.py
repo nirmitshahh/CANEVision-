@@ -1,7 +1,9 @@
 import time
 import csv
+import os
 from sensor_interface import SensorInterface
 from motor_control import MotorController
+from config import TRAINING_DATA_FILE
 
 class DataCollector:
     def __init__(self):
@@ -26,8 +28,11 @@ class DataCollector:
         self.data.append(sample)
         return sample
     
-    def save_data(self, filename):
+    def save_data(self, filename=None):
         """Save collected data to CSV"""
+        if filename is None:
+            filename = TRAINING_DATA_FILE
+        
         with open(filename, 'w', newline='') as f:
             writer = csv.writer(f)
             writer.writerow(['input1', 'input2', 'input3', 'input4', 'input5', 'input6', 'input7', 'input8',
